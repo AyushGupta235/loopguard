@@ -1,0 +1,441 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.root { padding: 1.5rem 0 2rem; }
+.phase-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); margin: 1.8rem 0 10px; }
+.phase-label:first-child { margin-top: 0; }
+.week-row { display: flex; gap: 12px; margin-bottom: 6px; cursor: pointer; }
+.week-row:hover .week-card { border-color: var(--color-border-secondary); }
+.week-num { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); min-width: 44px; padding-top: 14px; text-align: right; flex-shrink: 0; }
+.week-card { flex: 1; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; transition: border-color 0.15s; }
+.week-card.active { border-color: var(--color-border-primary); }
+.week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.week-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.milestone-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; }
+.m-infra { background: #EEEDFE; color: #3C3489; }
+.m-core { background: #E1F5EE; color: #085041; }
+.m-signal { background: #FAEEDA; color: #633806; }
+.m-product { background: #FAECE7; color: #712B13; }
+@media (prefers-color-scheme: dark) {
+  .m-infra { background: #3C3489; color: #CECBF6; }
+  .m-core { background: #085041; color: #9FE1CB; }
+  .m-signal { background: #633806; color: #FAC775; }
+  .m-product { background: #712B13; color: #F5C4B3; }
+}
+.week-sub { font-size: 12px; color: var(--color-text-tertiary); margin-top: 3px; }
+.detail { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+.detail.open { max-height: 600px; }
+.detail-inner { padding: 12px 0 4px; border-top: 0.5px solid var(--color-border-tertiary); margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.detail-block { }
+.detail-block-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.detail-item { display: flex; gap: 7px; margin-bottom: 5px; align-items: flex-start; }
+.di-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-tertiary); margin-top: 7px; flex-shrink: 0; }
+.di-text { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+.milestone-row { grid-column: 1 / -1; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 12px; }
+.milestone-row-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); margin-bottom: 3px; }
+.milestone-row-text { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
+.chevron { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-text-tertiary); transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+</style>
+
+<div class="root">
+<h2 class="sr-only">12-week build plan for an agentic pipeline integrity layer, from testbed to product</h2>
+
+<p class="phase-label">Phase 1 — testbed & foundation (weeks 1–2)</p>
+
+<div class="week-row" onclick="toggle(0)">
+  <span class="week-num">Wk 1</span>
+  <div class="week-card" id="card-0">
+    <div class="week-head">
+      <div><p class="week-title">Build the thing you're going to monitor</p><p class="week-sub">A real, controllable agentic fine-tuning loop</p></div>
+      <span class="milestone-badge m-infra">Infra</span>
+      <svg class="chevron" id="chev-0" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-0">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A minimal agentic pipeline: agent generates outputs → outputs become training samples → samples fine-tune an SLM → repeat</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Use a small open model (Phi-3-mini or Qwen-1.5B) so fine-tuning is fast and cheap — this is your lab rat, not your product</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Pick a narrow task domain (e.g. code summarization, SQL generation) — something with ground truth you can measure</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Use HuggingFace + LoRA fine-tuning, local or Modal/RunPod for compute. Keep infra simple.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Why first</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">You cannot build a monitoring layer without a real pipeline to instrument. Everything else is abstract until this exists.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Running 3–4 fine-tuning generations this week gives you real data to test your detectors against later.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Claude Code use: scaffolding the pipeline loop, writing the data generation scripts, wiring HuggingFace trainer.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 1 milestone</p>
+          <p class="milestone-row-text">Pipeline runs 3 complete generations end-to-end. You have a corpus of per-generation training samples stored to disk with timestamps.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(1)">
+  <span class="week-num">Wk 2</span>
+  <div class="week-card" id="card-1">
+    <div class="week-head">
+      <div><p class="week-title">Data lineage tracking</p><p class="week-sub">Tag every sample with its full provenance chain</p></div>
+      <span class="milestone-badge m-infra">Infra</span>
+      <svg class="chevron" id="chev-1" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-1">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A <code>SampleRecord</code> schema: sample content hash, source type (human/agent), generating model ID + version, fine-tuning generation number, parent sample IDs if derived</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A lineage store (SQLite to start, Postgres later) that persists records and lets you query "what is the full ancestry of this sample?"</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Instrument your week-1 pipeline to write a lineage record on every sample produced</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A <code>compute_self_generation_ratio(batch)</code> function — the core primitive everything later depends on</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Hard part</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Defining "derived from" correctly. A sample isn't just derived if it's a direct copy — it's derived if it was generated by a model that was trained on samples from the same lineage. You need transitive closure.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">The schema needs to be extensible — you'll be adding fields for weeks. Design it with that in mind now.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 2 milestone</p>
+          <p class="milestone-row-text">You can query any batch and get: % human-origin, % agent-origin, % transitively self-generated, full ancestry graph for any sample. This becomes your data layer for all future detectors.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="phase-label">Phase 2 — core detectors (weeks 3–6)</p>
+
+<div class="week-row" onclick="toggle(2)">
+  <span class="week-num">Wk 3</span>
+  <div class="week-card" id="card-2">
+    <div class="week-head">
+      <div><p class="week-title">Contamination scoring</p><p class="week-sub">How closed is your training loop, and is it getting worse?</p></div>
+      <span class="milestone-badge m-core">Detector</span>
+      <svg class="chevron" id="chev-2" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-2">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A contamination score per training run: <code>C = (# samples with self-generation ratio > threshold) / total samples</code></p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Track C across generations. Plot the curve. A rising C is your first real signal that the loop is closing dangerously.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Add a configurable alert threshold — if C exceeds X%, emit a warning event with full context.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Write a simple CLI: <code>integrity check --run-id abc123</code> that prints the score and flags.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Validation</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Deliberately construct a batch with known contamination ratios and verify your scorer is accurate. This is your ground-truth test case.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Run it against your week-1 pipeline generations. Generation 3 should score higher than generation 1 — if not, your lineage tracking has a bug.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 3 milestone</p>
+          <p class="milestone-row-text">CLI produces a contamination report for any training run. Scorer is validated against synthetic ground truth. You have a chart showing contamination drift across your test generations.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(3)">
+  <span class="week-num">Wk 4</span>
+  <div class="week-card" id="card-3">
+    <div class="week-head">
+      <div><p class="week-title">Distributional collapse detection</p><p class="week-sub">Catch when your training data loses semantic coverage</p></div>
+      <span class="milestone-badge m-core">Detector</span>
+      <svg class="chevron" id="chev-3" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-3">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Embed every training sample using a frozen encoder (e.g. <code>sentence-transformers/all-MiniLM-L6-v2</code>). Cheap and fast.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">For each generation, compute: centroid shift from generation 0, intra-batch cosine similarity variance, and a coverage volume estimate (convex hull approximation in reduced PCA space).</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Shrinking variance + shrinking coverage volume = collapse signal. These move together before quality degrades.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Store embedding snapshots per generation — you'll reuse them for the evaluation circularity detector in week 6.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Hard part</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Coverage volume is expensive in high dimensions. Use PCA to 20–50 dims first, then approximate hull volume. Don't try to do this in full embedding space.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">You also need to decide: collapse relative to what anchor? You need to store the generation-0 (or a fixed human-origin) distribution as your baseline. Don't let the baseline drift.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 4 milestone</p>
+          <p class="milestone-row-text">Per-generation coverage and variance metrics computed and stored. You can show a chart of semantic coverage volume over generations. Even with your toy pipeline, it should be visibly shrinking by generation 3–4.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(4)">
+  <span class="week-num">Wk 5</span>
+  <div class="week-card" id="card-4">
+    <div class="week-head">
+      <div><p class="week-title">Reward hacking detection</p><p class="week-sub">Catch when your quality scorer games itself</p></div>
+      <span class="milestone-badge m-core">Detector</span>
+      <svg class="chevron" id="chev-4" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-4">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Instrument your quality scorer to log: score distribution per generation, score variance, and what features correlate most with high scores (use LIME or SHAP on a sample).</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">The hacking signal: average quality score rises monotonically across generations while your external ground truth metric (e.g. task success rate) stays flat or falls.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Build a <code>ScoreCalibrationReport</code>: correlation between scorer output and external metric, with confidence intervals.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">If you don't have an external metric for your test domain, build a simple one this week — even rule-based is fine for the toy pipeline.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Why this is subtle</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">You're not detecting that the scorer is wrong. You're detecting that the scorer's distribution is shifting in a way that decouples from reality. That requires tracking both signals simultaneously.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">The real hacking happens gradually — score inflation of 2–3% per generation that compounds. Your detector needs to flag trend, not just threshold breach.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 5 milestone</p>
+          <p class="milestone-row-text">You can produce a calibration report showing scorer score vs external metric correlation per generation. You've deliberately induced reward hacking in your test pipeline and caught it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(5)">
+  <span class="week-num">Wk 6</span>
+  <div class="week-card" id="card-5">
+    <div class="week-head">
+      <div><p class="week-title">Evaluation circularity detection</p><p class="week-sub">Flag when eval model and training data are correlated</p></div>
+      <span class="milestone-badge m-core">Detector</span>
+      <svg class="chevron" id="chev-5" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-5">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A circularity score between an eval model and a training corpus: embed both the eval model's training data (or a proxy dataset for the model family) and your training corpus. Compute overlap.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Reuse your week-4 embedding snapshots. The metric is: nearest-neighbor overlap between eval-model-representative samples and your training batch.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Surface a warning when circularity score exceeds threshold: "Your eval model shares significant distributional overlap with your training batch — scores from this eval run may be overoptimistic."</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Week 6 is also a consolidation week</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">You now have 4 detectors. Wire them into a single <code>IntegrityAudit</code> class that runs all checks and returns a structured report object.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Write tests for every detector. Mock the data inputs. This is unglamorous but critical before you open this to external pipelines.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 6 milestone</p>
+          <p class="milestone-row-text"><code>IntegrityAudit(run_id).report()</code> returns a structured JSON object with all 4 detector results, severity flags, and a single composite integrity score. This is the API your product is built on.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="phase-label">Phase 3 — actionability & integration (weeks 7–9)</p>
+
+<div class="week-row" onclick="toggle(6)">
+  <span class="week-num">Wk 7</span>
+  <div class="week-card" id="card-6">
+    <div class="week-head">
+      <div><p class="week-title">Blind holdout enforcement engine</p><p class="week-sub">Automated separation of scorer training from scored data</p></div>
+      <span class="milestone-badge m-signal">Action</span>
+      <svg class="chevron" id="chev-6" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-6">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A holdout manager that intercepts data before it enters training. Stratified split with lineage awareness — samples from the same ancestry cluster stay on the same side of the split.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Holdout set is locked at pipeline initialization and never updated — any attempt to add to it triggers a warning event.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">The holdout manager writes an audit trail: which samples were considered for holdout, why each was accepted/rejected, cryptographic hash of the final holdout set.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Why this matters operationally</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Most teams don't enforce this at all — they split naively. The problem compounds in synthetic data pipelines where a new "generation" of data looks statistically similar to the holdout but was generated by a model trained on it.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Your lineage-aware split is the differentiator. It's not a random 80/20 — it's a split that respects the generative ancestry of each sample.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 7 milestone</p>
+          <p class="milestone-row-text">HoldoutManager integrated into your test pipeline. Running a new fine-tuning generation without going through the manager raises an exception. Audit trail written and verifiable.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(7)">
+  <span class="week-num">Wk 8</span>
+  <div class="week-card" id="card-7">
+    <div class="week-head">
+      <div><p class="week-title">Actionable signals, not just metrics</p><p class="week-sub">Turn detection into recommendations</p></div>
+      <span class="milestone-badge m-signal">Action</span>
+      <svg class="chevron" id="chev-7" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-7">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A recommendation engine on top of your audit report. For each flag, produce a structured recommendation: what is wrong, how severe, what to do, what happens if ignored.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Concrete actions: "inject N human-origin samples to reduce contamination below threshold", "replace eval model with one from a different family", "pause generation until holdout is refreshed".</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">This is mostly logic + heuristics, not ML. That's fine. The value is in encoding the expertise, not the algorithm.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Also this week</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Write your first real documentation. Not a README — a proper technical explainer of what each detector catches and why. This becomes your positioning document when you talk to early users.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Start a private Discord or Slack with 3–5 ML engineers you know who are building agentic pipelines. Share the doc. Get feedback before you build more.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 8 milestone</p>
+          <p class="milestone-row-text">Every audit flag produces a structured recommendation. You've shared your technical doc with at least 3 potential users and have written feedback. Scope adjustments from that feedback are documented.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(8)">
+  <span class="week-num">Wk 9</span>
+  <div class="week-card" id="card-8">
+    <div class="week-head">
+      <div><p class="week-title">Python SDK + integration API</p><p class="week-sub">Make it usable against any external pipeline</p></div>
+      <span class="milestone-badge m-signal">Action</span>
+      <svg class="chevron" id="chev-8" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-8">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A pip-installable package: <code>pip install pipeline-integrity</code>. Public API surface: <code>PipelineIntegrity(config)</code>, <code>.track(sample)</code>, <code>.audit(run_id)</code>, <code>.enforce_holdout(dataset)</code>.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Keep the API minimal and opinionated. Two entry points: instrument your data pipeline with <code>.track()</code>, audit a completed run with <code>.audit()</code>. That's it for v0.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Config: backend (local SQLite, Postgres URI, or hosted), alert thresholds, which detectors to enable.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Integration targets</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">HuggingFace Trainer callback — one decorator that instruments the entire training loop.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A LangChain/LangGraph hook for instrumenting agent output collection.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">These two cover 80% of agentic fine-tuning pipelines in the wild right now.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 9 milestone</p>
+          <p class="milestone-row-text">Package published to PyPI (even if private/alpha). An external engineer can instrument their pipeline in under 30 minutes following your docs. You've tested this with someone who didn't write the code.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="phase-label">Phase 4 — real-world validation & launch (weeks 10–12)</p>
+
+<div class="week-row" onclick="toggle(9)">
+  <span class="week-num">Wk 10</span>
+  <div class="week-card" id="card-9">
+    <div class="week-head">
+      <div><p class="week-title">Integration with a real external pipeline</p><p class="week-sub">Find one team and go deep with them</p></div>
+      <span class="milestone-badge m-product">Launch</span>
+      <svg class="chevron" id="chev-9" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-9">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you do</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">One real user, one real pipeline. Sit with them (virtually or in person). Watch them instrument it. Fix every friction point in real time.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">The goal is not to get a testimonial — it's to find out what your detectors miss, what produces false positives, and what recommendations are wrong in practice.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Take notes on every moment they hesitate, every question they ask, every assumption you made that wasn't true.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">What you fix</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">False positive rate on contamination scorer — real pipelines are messier than your toy one.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Embedding model choice — your frozen encoder may perform very differently on their domain vs your test domain.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Threshold calibration — your defaults will be wrong for their scale. Add auto-calibration based on generation 0 baseline.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 10 milestone</p>
+          <p class="milestone-row-text">One external pipeline is fully instrumented and producing real audit reports. You have a list of 5+ concrete issues from that integration that you've prioritized for week 11.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(10)">
+  <span class="week-num">Wk 11</span>
+  <div class="week-card" id="card-10">
+    <div class="week-head">
+      <div><p class="week-title">Dashboard + hardening</p><p class="week-sub">Make the output readable to someone who didn't build it</p></div>
+      <span class="milestone-badge m-product">Launch</span>
+      <svg class="chevron" id="chev-10" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-10">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you build</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">A local web dashboard (FastAPI + minimal React or just plain HTML) that visualizes: contamination score over generations, coverage volume curve, scorer calibration plot, and active flags with recommendations.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Not pretty — functional. The goal is that an ML engineer can open it and immediately see if their pipeline is healthy or degrading.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Fix week 10 issues: false positive rate, threshold calibration, domain robustness.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">Hardening</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Error handling for pipelines that partially instrument — graceful degradation, not crashes.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Performance: audit of a 100k sample batch should complete in under 60 seconds. Profile and optimize the embedding step if needed.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Write a proper test suite covering the full stack end-to-end, not just unit tests.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 11 milestone</p>
+          <p class="milestone-row-text">Dashboard running. All week-10 issues resolved. Package passes a full integration test on both your toy pipeline and the external one. You're ready to show this publicly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="week-row" onclick="toggle(11)">
+  <span class="week-num">Wk 12</span>
+  <div class="week-card" id="card-11">
+    <div class="week-head">
+      <div><p class="week-title">Public launch</p><p class="week-sub">Open source the core, keep the hosted layer proprietary</p></div>
+      <span class="milestone-badge m-product">Launch</span>
+      <svg class="chevron" id="chev-11" viewBox="0 0 14 14" fill="none"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="detail" id="detail-11">
+      <div class="detail-inner">
+        <div class="detail-block">
+          <p class="detail-block-label">What you ship</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Open source the detector library and SDK under Apache 2.0. Keep the hosted backend, dashboard, and alert routing proprietary — that's the business.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Write a technical blog post that explains the problem precisely — the feedback loop failure modes, with your actual data from the toy pipeline showing degradation. Make this the artifact that travels.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Post to: HN (Show HN), r/MachineLearning, and directly to 10–15 ML engineers building agentic pipelines on Twitter/X or LinkedIn.</p></div>
+        </div>
+        <div class="detail-block">
+          <p class="detail-block-label">What success looks like</p>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">Not stars. Not traffic. Whether the first 10 people who instrument a real pipeline find a real problem they didn't know they had. That's your signal.</p></div>
+          <div class="detail-item"><div class="di-dot"></div><p class="di-text">If they do: you have a product. If they don't: you have precise data on why, which is more valuable than 6 more weeks of building in the dark.</p></div>
+        </div>
+        <div class="milestone-row">
+          <p class="milestone-row-label">Week 12 milestone</p>
+          <p class="milestone-row-text">Public repo live. Blog post published. 3+ external teams have run an audit. At least one has found a real contamination or collapse issue in their production pipeline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let open = null;
+function toggle(idx) {
+  const detail = document.getElementById('detail-' + idx);
+  const card = document.getElementById('card-' + idx);
+  const chev = document.getElementById('chev-' + idx);
+  if (open !== null && open !== idx) {
+    document.getElementById('detail-' + open).classList.remove('open');
+    document.getElementById('card-' + open).classList.remove('active');
+    document.getElementById('chev-' + open).classList.remove('open');
+  }
+  const isOpen = detail.classList.contains('open');
+  detail.classList.toggle('open', !isOpen);
+  card.classList.toggle('active', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+  open = isOpen ? null : idx;
+}
+</script>

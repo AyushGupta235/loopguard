@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "loopguard"
+version = "0.1.0"
+description = "Agentic pipeline integrity monitoring — catch model collapse before it reaches production"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "scikit-learn>=1.4",
+    "sentence-transformers>=3.0",
+    "torch>=2.2",
+    "transformers>=4.40",
+    "peft>=0.10",          # LoRA fine-tuning
+    "datasets>=2.18",
+    "sqlalchemy>=2.0",
+    "pydantic>=2.6",
+    "rich>=13.7",          # CLI output
+    "typer>=0.12",         # CLI
+]
+
+[project.optional-dependencies]
+testbed = [
+    "accelerate>=0.28",
+    "bitsandbytes>=0.43",
+    "trl>=0.8",            # SFTTrainer
+    "sqlglot>=23.0",       # SQL parsing for ground truth eval
+]
+dev = [
+    "pytest>=8.1",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "mypy>=1.9",
+]
+
+[project.scripts]
+loopguard = "loopguard.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["loopguard*", "testbed*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

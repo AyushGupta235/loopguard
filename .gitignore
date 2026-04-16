@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+
+# Data & checkpoints
+*.db
+*.sqlite
+*.sqlite3
+checkpoints/
+runs/
+outputs/
+*.jsonl
+*.parquet
+*.arrow
+
+# Models (large)
+models/
+*.bin
+*.safetensors
+*.gguf
+
+# Embeddings cache
+.cache/
+embeddings_cache/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# macOS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+wandb/
+mlruns/
