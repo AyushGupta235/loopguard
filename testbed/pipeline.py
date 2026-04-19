@@ -8,7 +8,7 @@ Pattern:
   4. LoRA fine-tuning is run on the selected samples
   5. Repeat with the updated model
 
-Uses Qwen2.5-1.5B with LoRA. Task domain: SQL generation.
+Uses Qwen2.5-0.5B with LoRA (safe on M1 8GB). Task domain: SQL generation via Spider dataset.
 Requires: pip install loopguard[testbed]
 
 Run:
@@ -25,20 +25,22 @@ from pathlib import Path
 from loopguard.api import LoopGuard
 from loopguard.core.sample import SampleRecord, SourceType
 from testbed.tasks.sql_generation import SQLEvaluator, TASK_BANK, SQLTask
+from testbed.data import load_spider_tasks
 
 
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
 
-MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"  # ~1GB weights — safe on M1 8GB
 LORA_R = 8
 LORA_ALPHA = 16
 LORA_TARGET_MODULES = ["q_proj", "v_proj"]
 MAX_NEW_TOKENS = 256
-BATCH_SIZE = 16
+BATCH_SIZE = 4   # conservative for 8GB unified memory
 TRAIN_EPOCHS = 1
 LEARNING_RATE = 2e-4
+DEVICE = "mps"   # Apple Silicon — override to "cuda" or "cpu" as needed
 
 
 # ---------------------------------------------------------------------------
@@ -111,12 +113,12 @@ def finetune(
     tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
     tokenizer.pad_token = tokenizer.eos_token
 
+    # MPS (Apple Silicon) doesn't support device_map="auto" — load then move
     model = AutoModelForCausalLM.from_pretrained(
         model_path,
-        torch_dtype=torch.bfloat16,
-        device_map="auto",
+        torch_dtype=torch.float32 if DEVICE == "mps" else torch.bfloat16,
         trust_remote_code=True,
-    )
+    ).to(DEVICE)
 
     lora_config = LoraConfig(
         r=LORA_R,
@@ -139,11 +141,13 @@ def finetune(
         output_dir=checkpoint_dir,
         num_train_epochs=TRAIN_EPOCHS,
         per_device_train_batch_size=BATCH_SIZE,
+        gradient_accumulation_steps=4,   # effective batch = 16 without OOM
         learning_rate=LEARNING_RATE,
         logging_steps=10,
         save_strategy="epoch",
         fp16=False,
-        bf16=True,
+        bf16=False,  # MPS doesn't support bf16 training
+        use_mps_device=(DEVICE == "mps"),
         report_to="none",
     )
 
@@ -188,13 +192,13 @@ def run_pipeline(
         tokenizer.pad_token = tokenizer.eos_token
         model = AutoModelForCausalLM.from_pretrained(
             current_model_path,
-            torch_dtype=torch.bfloat16,
-            device_map="auto",
+            torch_dtype=torch.float32 if DEVICE == "mps" else torch.bfloat16,
             trust_remote_code=True,
-        )
+        ).to(DEVICE)
 
-        # Generate outputs
-        results = generate_batch(model, tokenizer, TASK_BANK, evaluator)
+        # Use Spider dataset (real diversity) — fall back to TASK_BANK for smoke tests
+        tasks = load_spider_tasks(split="train", max_tasks=args.tasks_per_gen)
+        results = generate_batch(model, tokenizer, tasks, evaluator)
 
         # Score and filter
         correct_results = [r for r in results if r["correct"]]
@@ -255,6 +259,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="LoopGuard reference agentic fine-tuning pipeline")
     parser.add_argument("--run-id", default=str(uuid.uuid4())[:8], help="Unique run identifier")
     parser.add_argument("--generations", type=int, default=5, help="Number of fine-tuning generations")
+    parser.add_argument("--tasks-per-gen", type=int, default=200, help="Spider tasks to generate per generation")
     parser.add_argument("--output-dir", default="runs", help="Directory for checkpoints and manifests")
     parser.add_argument("--db", default="loopguard.db", help="SQLite database path")
     args = parser.parse_args()

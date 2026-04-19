@@ -6,6 +6,7 @@ build-backend = "setuptools.backends.legacy:build"
 name = "loopguard"
 version = "0.1.0"
 description = "Agentic pipeline integrity monitoring — catch model collapse before it reaches production"
+# Default lab-rat model: Qwen/Qwen2.5-0.5B-Instruct (safe on Apple M1 8GB via MPS)
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
