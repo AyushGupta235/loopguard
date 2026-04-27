@@ -4,7 +4,12 @@ loopguard CLI — entrypoint for `loopguard audit` and friends.
 
 from __future__ import annotations
 
+import os
+
 import typer
+from dotenv import load_dotenv
+
+load_dotenv()
 from rich.console import Console
 from rich.table import Table
 
@@ -42,6 +47,29 @@ def audit(
     for flag in report.flags:
         level = "red" if "critical" in flag else "yellow"
         console.print(f"[{level}]• {flag}[/{level}]\n")
+
+
+@app.command("fetch-model")
+def fetch_model(
+    model_id: str = typer.Argument("google/gemma-3-1b-it", help="HuggingFace model ID to pre-download"),
+    cache_dir: str = typer.Option(None, "--cache-dir", help="Override HF cache directory (default: ~/.cache/huggingface/hub)"),
+) -> None:
+    """Pre-download model weights to the HuggingFace cache so the pipeline starts instantly."""
+    from huggingface_hub import snapshot_download
+
+    token = os.environ.get("HF_TOKEN")
+    resolved_cache = cache_dir or os.environ.get("HF_HOME") or "~/.cache/huggingface/hub"
+
+    console.print(f"Fetching [cyan]{model_id}[/cyan] → [dim]{resolved_cache}[/dim]")
+    if not token:
+        console.print("[yellow]Warning: HF_TOKEN not set — gated models (e.g. Gemma) will fail.[/yellow]")
+
+    path = snapshot_download(
+        repo_id=model_id,
+        cache_dir=cache_dir,
+        token=token,
+    )
+    console.print(f"[green]Done.[/green] Cached at: {path}")
 
 
 @app.command()

@@ -24,13 +24,12 @@ from sqlalchemy import (
     select,
     text,
 )
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from loopguard.core.sample import SampleRecord, SourceType
 
 
-class Base(DeclarativeBase):
-    pass
+Base = declarative_base()
 
 
 class SampleRow(Base):

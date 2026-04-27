@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "loopguard"
@@ -31,6 +31,7 @@ testbed = [
     "bitsandbytes>=0.43",
     "trl>=0.8",            # SFTTrainer
     "sqlglot>=23.0",       # SQL parsing for ground truth eval
+    "python-dotenv>=1.0",
 ]
 dev = [
     "pytest>=8.1",

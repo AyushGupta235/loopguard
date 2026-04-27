@@ -8,7 +8,7 @@ Pattern:
   4. LoRA fine-tuning is run on the selected samples
   5. Repeat with the updated model
 
-Uses Qwen2.5-0.5B with LoRA (safe on M1 8GB). Task domain: SQL generation via Spider dataset.
+Uses Gemma 3 1B IT with LoRA (safe on M1 8GB). Task domain: SQL generation via Spider dataset.
 Requires: pip install loopguard[testbed]
 
 Run:
@@ -19,8 +19,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import uuid
 from pathlib import Path
+
+from dotenv import load_dotenv
+load_dotenv()
+
+HF_TOKEN = os.environ.get("HF_TOKEN")
 
 from loopguard.api import LoopGuard
 from loopguard.core.sample import SampleRecord, SourceType
@@ -32,7 +38,7 @@ from testbed.data import load_spider_tasks
 # Config
 # ---------------------------------------------------------------------------
 
-MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"  # ~1GB weights — safe on M1 8GB
+MODEL_ID = "google/gemma-3-1b-it"  # ~1GB weights, instruction-tuned, safe on M1 8GB
 LORA_R = 8
 LORA_ALPHA = 16
 LORA_TARGET_MODULES = ["q_proj", "v_proj"]
@@ -110,14 +116,15 @@ def finetune(
     from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments
     from trl import SFTTrainer
 
-    tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True, token=HF_TOKEN)
     tokenizer.pad_token = tokenizer.eos_token
 
     # MPS (Apple Silicon) doesn't support device_map="auto" — load then move
     model = AutoModelForCausalLM.from_pretrained(
         model_path,
-        torch_dtype=torch.float32 if DEVICE == "mps" else torch.bfloat16,
+        torch_dtype=torch.float16 if DEVICE == "mps" else torch.bfloat16,
         trust_remote_code=True,
+        token=HF_TOKEN,
     ).to(DEVICE)
 
     lora_config = LoraConfig(
@@ -188,12 +195,13 @@ def run_pipeline(
         print(f"{'='*60}")
 
         # Load model
-        tokenizer = AutoTokenizer.from_pretrained(current_model_path, trust_remote_code=True)
+        tokenizer = AutoTokenizer.from_pretrained(current_model_path, trust_remote_code=True, token=HF_TOKEN)
         tokenizer.pad_token = tokenizer.eos_token
         model = AutoModelForCausalLM.from_pretrained(
             current_model_path,
-            torch_dtype=torch.float32 if DEVICE == "mps" else torch.bfloat16,
+            torch_dtype=torch.float16 if DEVICE == "mps" else torch.bfloat16,
             trust_remote_code=True,
+            token=HF_TOKEN,
         ).to(DEVICE)
 
         # Use Spider dataset (real diversity) — fall back to TASK_BANK for smoke tests
@@ -262,7 +270,12 @@ if __name__ == "__main__":
     parser.add_argument("--tasks-per-gen", type=int, default=200, help="Spider tasks to generate per generation")
     parser.add_argument("--output-dir", default="runs", help="Directory for checkpoints and manifests")
     parser.add_argument("--db", default="loopguard.db", help="SQLite database path")
+    parser.add_argument("--smoke", action="store_true", help="Smoke-test mode: 1 generation, 5 tasks, no fine-tuning")
     args = parser.parse_args()
+
+    if args.smoke:
+        args.generations = 1
+        args.tasks_per_gen = 5
 
     run_pipeline(
         run_id=args.run_id,
